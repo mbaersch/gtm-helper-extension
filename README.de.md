@@ -1,7 +1,7 @@
 # GTM & CMP Helper - Chrome Extension
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Installieren-blue?logo=google-chrome&logoColor=white)](https://chromewebstore.google.com/detail/gtm-helper/kbnbkogeeackdjiibllebnpdccbmepil)
-[![Version](https://img.shields.io/badge/version-3.9.1-blue.svg)](#)
+[![Version](https://img.shields.io/badge/version-3.9.2-blue.svg)](#)
 
 GTM & CMP Helper ist eine Chrome-Extension zum Verwalten von Consent Management Platform (CMP) Daten, Injizieren von Google Tag Manager Containern und zum Debugging während der Entwicklung.
 
@@ -73,6 +73,9 @@ Die Schalter merken sich ihren Zustand; ihre Beschriftungen folgen der Sprache d
 ## Changelog
 
 > Seit 2019 im Chrome Web Store verfügbar; dieses Changelog beginnt mit dem 3.x-Refactoring.
+
+### 3.9.2
+- **Änderung — aktueller GTM-Code:** Google hat den GTM-Implementierungscode geändert: Statt des bekannten Inline-Loaders gibt es jetzt zwei Tags, ein `<script async src="…/gtm.js?id=…">` und einen kurzen Inline-Teil mit `gtag('js', new Date())`. Eine im Popup eingegebene reine Container-ID wird jetzt zu genau diesem Snippet ergänzt. In dieser Form eingefügter Code endete bisher in einem Syntaxfehler, weil nur das erste Paar Script-Tags entfernt und der Rest als ein einziges Inline-Script ausgeführt wurde. Jetzt wird jedes Tag einzeln nachgebaut — das externe mit seinem `src`, das Inline-Tag mit seinem Code. Umgebungsparameter (`gtm_auth`, `gtm_preview`) landen auch an der `src`-URL. Alte Snippets und gespeicherte Einstellungen funktionieren unverändert. Keine neuen Berechtigungen.
 
 ### 3.9.1
 - **Änderung — woher ein Loader kommt:** Die Erkennungsliste nannte bislang jeden Loader außerhalb von googletagmanager.com „first-party (sGTM)“ — auch einen, der von einer ganz anderen Domain kam, wo das schlicht falsch war. Und bei Loadern, deren URL sich nicht zu erkennen gibt (der Custom Loader von Stape verschleiert seinen Parameter inzwischen), blieb nur „First-Party“ ohne Host. Jeder Eintrag nennt jetzt die Herkunft relativ zur Seite, mit dem einen Detail, auf das es ankommt: `Standard (www.googletagmanager.com)`, `Same-Origin (/metrics/)` für einen Pfad auf demselben Host wie beim Google Tag Gateway, `Same-Site (sst.example.com)` für eine Subdomain, `Cross-Site (…)` für eine fremde Domain. Ein base64-Tunnel oder eigener Pfad wird angehängt. Den Host liefert die geladene URL, die Google zu jedem Container notiert — verschleierte Loader sind damit erfasst, ohne sie zu entschlüsseln. Das Konsolen-Log nutzt dieselben Bezeichnungen. Keine neuen Berechtigungen.

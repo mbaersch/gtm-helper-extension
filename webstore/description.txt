@@ -49,6 +49,9 @@ DESIGN & USABILITY:
 CHANGELOG 
 ---------------------
 
+v3.9.2
+- A bare container ID expands to Google's current two-part GTM snippet; pasted code in that form is injected correctly, including environment parameters.
+
 v3.9.1
 - Detected loaders show their origin relative to the page: Standard, Same-Origin (with path), Same-Site or Cross-Site (with host) — also for obfuscated loaders.
 - Base64-tunneled hits of a container destination no longer show up as a separate Google tag.

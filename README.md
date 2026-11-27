@@ -1,7 +1,7 @@
 # GTM & CMP Helper - Chrome Extension
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-blue?logo=google-chrome&logoColor=white)](https://chromewebstore.google.com/detail/gtm-helper/kbnbkogeeackdjiibllebnpdccbmepil)
-[![Version](https://img.shields.io/badge/version-3.9.1-blue.svg)](#)
+[![Version](https://img.shields.io/badge/version-3.9.2-blue.svg)](#)
 
 GTM & CMP Helper is a Chrome Extension for resetting Consent Management Platform (CMP) data, injecting Google Tag Manager containers, and managing data during development and debugging.
 
@@ -73,6 +73,9 @@ The toggles remember their state; their labels follow the language of the GTM in
 ## Changelog
 
 > Available on the Chrome Web Store since 2019; this changelog covers the 3.x refactor onwards.
+
+### 3.9.2
+- **Change — current GTM snippet:** Google has changed the GTM installation code: instead of the familiar inline loader there are now two tags, an `<script async src="…/gtm.js?id=…">` and a short inline part with `gtag('js', new Date())`. A bare container ID entered in the popup now expands to exactly this snippet. Code pasted in the new form used to end in a syntax error, because only the first pair of script tags was removed and the rest was run as one inline script. Each tag is now rebuilt on its own — the external one with its `src`, the inline one with its code. Environment parameters (`gtm_auth`, `gtm_preview`) are attached to the `src` URL as well. Old snippets and saved settings keep working unchanged. No new permissions.
 
 ### 3.9.1
 - **Change — where a loader comes from:** the detection list used to say "first-party (sGTM)" for every loader outside googletagmanager.com — including ones served from a completely different domain, where that was simply wrong. And for loaders whose URL does not give itself away (Stape's custom loader now obfuscates its parameter), only "First-Party" without a host was left. Each entry now states the origin relative to the page, with the one detail that matters: `Standard (www.googletagmanager.com)`, `Same-Origin (/metrics/)` for a path on the same host such as Google Tag Gateway, `Same-Site (sst.example.com)` for a subdomain, `Cross-Site (…)` for a foreign domain. A base64 tunnel or custom path is appended. The host comes from the loaded URL that Google records for each container, so obfuscated loaders are covered without decoding them. The console log uses the same labels. No new permissions.
