@@ -1,7 +1,7 @@
 # GTM & CMP Helper - Chrome Extension
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Installieren-blue?logo=google-chrome&logoColor=white)](https://chromewebstore.google.com/detail/gtm-helper/kbnbkogeeackdjiibllebnpdccbmepil)
-[![Version](https://img.shields.io/badge/version-3.9.2-blue.svg)](#)
+[![Version](https://img.shields.io/badge/version-3.10-blue.svg)](#)
 
 GTM & CMP Helper ist eine Chrome-Extension zum Verwalten von Consent Management Platform (CMP) Daten, Injizieren von Google Tag Manager Containern und zum Debugging während der Entwicklung.
 
@@ -51,6 +51,8 @@ Anzeige- und Bedienhilfen auf `tagmanager.google.com` — ohne zusätzliche Bere
 - **Variablen aus Eingabefeldern heraus bearbeiten:** Enthält ein Feld eines Tags oder Triggers eine Referenz wie `{{Meine Variable}}`, erscheint darunter ein Chip pro Variable. Ein Klick öffnet deren Definition direkt darüber — nach dem Schließen steht man wieder im Tag, ohne Bereichswechsel und ohne Umweg über die Auswahlliste. Auch bei kombinierten Referenzen in einem Feld.
 - **Suche per Tastenkürzel:** `Alt+S` springt zur Workspace-Suche, setzt den Cursor hinein und markiert einen bereits vorhandenen Begriff — auch wenn das Feld beim Scrollen längst aus dem Bild ist. Steht ein Dialog offen, bleibt die Taste wirkungslos und gehört wieder dem Browser. Das Kürzel ist im Popup frei wählbar.
 - **Bereichswechsel per Tastatur:** `Alt+1`, `Alt+2` und `Alt+3` öffnen Tags, Trigger und Variablen, ohne den Weg über die Maus. Jedes der drei Kürzel ist im Popup einzeln wählbar.
+- **Container-ID kopieren:** Ein Kopier-Symbol neben der Container-ID im GTM-Kopf legt die reine `GTM-…`-ID in die Zwischenablage.
+- **Einstellungen ausgeklappt:** Gruppen, die nur ihre ersten Optionen zeigen und den Rest hinter „Mehr anzeigen“ verstecken — etwa die Tag-Einstellungen im neuen Reiter „Einstellungen“ — klappen von selbst auf. Eine selbst zugeklappte Gruppe bleibt zu. Kommt mit der fixierten Navigation.
 - **Einzeln abschaltbar:** Die Karte „GTM-Oberfläche verbessern" im Popup schaltet jede dieser Funktionen für sich ab, dazu alle zusammen. Abgeschaltet heißt weg: Auch die Bedienelemente in der Oberfläche verschwinden, damit sich nichts mit anderen GTM-Extensions doppelt. Voreingestellt ist alles an. Die Karte lässt sich bedienen, während ein Tab mit `tagmanager.google.com` aktiv ist — dort liegen die Einstellungen, und ohne neue Berechtigung ist von außen kein Weg dorthin.
 
 Die Schalter merken sich ihren Zustand; ihre Beschriftungen folgen der Sprache der GTM-Oberfläche.
@@ -74,7 +76,9 @@ Die Schalter merken sich ihren Zustand; ihre Beschriftungen folgen der Sprache d
 
 > Seit 2019 im Chrome Web Store verfügbar; dieses Changelog beginnt mit dem 3.x-Refactoring.
 
-### 3.9.2
+### 3.10
+- **Neu — Container-ID aus der GTM-Oberfläche kopieren:** Die ID des geöffneten Containers steht im GTM-Kopf, lässt sich dort aber nur mühsam markieren — und die Erkennungsliste im Popup zeigt, was auf einer Website geladen ist, nicht den Container, der gerade bearbeitet wird. Ein Kopier-Symbol neben der ID legt sie jetzt mit einem Klick in die Zwischenablage und bestätigt das mit einem kurzen Häkchen. Es übersteht, dass GTM seinen Kopf bei jedem Bereichswechsel neu aufbaut. Abschaltbar in der Karte „GTM-Oberfläche verbessern“.
+- **Neu — „Mehr anzeigen“ klappt von selbst auf:** Der neue Reiter „Einstellungen“ (Tag-Einstellungen u. a.) zeigt wie das Google-Tag in GA4 oder Google Ads pro Gruppe nur die ersten Optionen und versteckt den Rest hinter „Mehr anzeigen“. Diese Gruppen klappen jetzt automatisch auf. Eine selbst zugeklappte Gruppe bleibt zu, bis man den Bereich verlässt. Ohne eigenen Schalter: Die Funktion gehört zu „Bereichsnavigation beim Scrollen fixieren“.
 - **Änderung — aktueller GTM-Code:** Google hat den GTM-Implementierungscode geändert: Statt des bekannten Inline-Loaders gibt es jetzt zwei Tags, ein `<script async src="…/gtm.js?id=…">` und einen kurzen Inline-Teil mit `gtag('js', new Date())`. Eine im Popup eingegebene reine Container-ID wird jetzt zu genau diesem Snippet ergänzt. In dieser Form eingefügter Code endete bisher in einem Syntaxfehler, weil nur das erste Paar Script-Tags entfernt und der Rest als ein einziges Inline-Script ausgeführt wurde. Jetzt wird jedes Tag einzeln nachgebaut — das externe mit seinem `src`, das Inline-Tag mit seinem Code. Umgebungsparameter (`gtm_auth`, `gtm_preview`) landen auch an der `src`-URL. Alte Snippets und gespeicherte Einstellungen funktionieren unverändert. Keine neuen Berechtigungen.
 
 ### 3.9.1

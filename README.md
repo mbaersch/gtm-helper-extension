@@ -1,7 +1,7 @@
 # GTM & CMP Helper - Chrome Extension
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-blue?logo=google-chrome&logoColor=white)](https://chromewebstore.google.com/detail/gtm-helper/kbnbkogeeackdjiibllebnpdccbmepil)
-[![Version](https://img.shields.io/badge/version-3.9.2-blue.svg)](#)
+[![Version](https://img.shields.io/badge/version-3.10-blue.svg)](#)
 
 GTM & CMP Helper is a Chrome Extension for resetting Consent Management Platform (CMP) data, injecting Google Tag Manager containers, and managing data during development and debugging.
 
@@ -51,6 +51,8 @@ Display and usability helpers on `tagmanager.google.com` — no extra permission
 - **Edit variables straight from input fields:** when a field of a tag or trigger contains a reference such as `{{My Variable}}`, a chip appears below it for each variable. Clicking it opens the variable's definition right on top — closing it returns you to the tag, with no section switch and no detour through the variable picker. Combined references in one field are handled as well.
 - **Search by keyboard shortcut:** `Alt+S` jumps to the workspace search, puts the cursor in it, and selects any term already there — even when scrolling has long pushed the field out of view. While a dialog is open the key stays inert and belongs to the browser again. The shortcut can be chosen freely in the popup.
 - **Section switching by keyboard:** `Alt+1`, `Alt+2`, and `Alt+3` open tags, triggers, and variables without reaching for the mouse. Each of the three shortcuts can be set individually in the popup.
+- **Copy the container ID:** a copy icon next to the container ID in the GTM header puts the bare `GTM-…` ID on the clipboard.
+- **Settings expanded:** groups that only show their first few options behind "Show more" — such as the tag settings under the new Settings tab — open on their own. A group you collapse yourself stays collapsed. Comes with the pinned navigation.
 - **Individually switchable:** the "Enhance the GTM interface" card in the popup turns each of these features off on its own, plus a master switch for all of them. Off means gone: the controls in the interface disappear as well, so nothing collides with other GTM extensions. Everything is on by default. The card is operable while a `tagmanager.google.com` tab is active — that is where the settings live, and without a new permission there is no way in from outside.
 
 The toggles remember their state; their labels follow the language of the GTM interface.
@@ -74,7 +76,9 @@ The toggles remember their state; their labels follow the language of the GTM in
 
 > Available on the Chrome Web Store since 2019; this changelog covers the 3.x refactor onwards.
 
-### 3.9.2
+### 3.10
+- **New — copy the container ID from the GTM interface:** the ID of the open container sits in the GTM header, but selecting it out of there is fiddly — and the detection list in the popup shows what is loaded on a site, not the container being edited. A copy icon next to the ID now puts it on the clipboard with one click and confirms with a brief checkmark. It survives GTM rebuilding its header on every section change. Can be switched off in the "Enhance the GTM interface" card.
+- **New — "Show more" opens on its own:** the new Settings tab (tag settings and more) shows only the first few options of each group, like the Google tag in GA4 or Google Ads, and hides the rest behind "Show more". These groups now open automatically. If you collapse one yourself, it stays collapsed until you leave the section. No switch of its own: it comes with "Pin section navigation while scrolling".
 - **Change — current GTM snippet:** Google has changed the GTM installation code: instead of the familiar inline loader there are now two tags, an `<script async src="…/gtm.js?id=…">` and a short inline part with `gtag('js', new Date())`. A bare container ID entered in the popup now expands to exactly this snippet. Code pasted in the new form used to end in a syntax error, because only the first pair of script tags was removed and the rest was run as one inline script. Each tag is now rebuilt on its own — the external one with its `src`, the inline one with its code. Environment parameters (`gtm_auth`, `gtm_preview`) are attached to the `src` URL as well. Old snippets and saved settings keep working unchanged. No new permissions.
 
 ### 3.9.1
