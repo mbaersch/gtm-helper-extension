@@ -92,4 +92,50 @@ test.describe('GTM Helper E2E Tests', () => {
 
     await page.close();
   });
+
+  test('should inject the two-tag snippet with parameters', async () => {
+    const page = await browserContext.newPage();
+    await page.goto('https://site.test/');
+
+    await page.evaluate(() => {
+      localStorage.setItem('igtm_settings', JSON.stringify({
+        igtm_Status: true,
+        igtmGtmCode: '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TEST"></script>\n'
+          + '<script>\n  window.dataLayer = window.dataLayer || [];\n'
+          + '  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n</script>',
+        igtmGtmAuth: 'auth123',
+        igtmGtmPreview: 'env-1',
+        igtmPos: 'head'
+      }));
+    });
+    await page.reload();
+
+    const result = await page.evaluate(() => {
+      const script = document.querySelector('script[src*="googletagmanager.com/gtm.js"]');
+      return {
+        src: script ? script.src : null,
+        first: window.dataLayer && window.dataLayer[0] ? window.dataLayer[0][0] : null,
+      };
+    });
+
+    expect(result.src).toBe('https://www.googletagmanager.com/gtm.js?id=GTM-TEST'
+      + '&gtm_auth=auth123&gtm_preview=env-1&gtm_cookies_win=x');
+    expect(result.first).toBe('js');
+
+    await page.close();
+  });
+
+  test('should expand a bare container ID to the current snippet', async () => {
+    const popupPage = await browserContext.newPage();
+    await popupPage.goto(`chrome-extension://${extensionId}/popup.html`);
+    const field = popupPage.locator('#igtm_gtm_code');
+    // Das Feld ist je nach Popup-Zustand eingeklappt; der blur-Handler greift trotzdem.
+    await field.evaluate(el => { el.value = 'GTM-TEST'; el.dispatchEvent(new Event('blur')); });
+
+    const value = await field.inputValue();
+    expect(value).toContain('<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TEST"></script>');
+    expect(value).toContain("gtag('js', new Date());");
+
+    await popupPage.close();
+  });
 });

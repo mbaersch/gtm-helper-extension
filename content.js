@@ -9,37 +9,50 @@
     }
   }
   
+  function withEnvParams(code, settings) {
+    if (!settings.igtmGtmAuth && !settings.igtmGtmPreview) return code;
+    var authParam = settings.igtmGtmAuth ? "&gtm_auth=" + settings.igtmGtmAuth : "";
+    var previewParam = settings.igtmGtmPreview ? "&gtm_preview=" + settings.igtmGtmPreview : "";
+    var params = authParam + previewParam + "&gtm_cookies_win=x";
+
+    // 1. Statische URL (z.B. id=GTM-XXXX)
+    code = code.replace(/(googletagmanager\.com\/gtm\.js\?id=[A-Z0-9-]+)/g, function(match) {
+      return match + params;
+    });
+    // 2. Dynamisches Snippet (z.B. id='+i oder id="+i)
+    return code.replace(/(googletagmanager\.com\/gtm\.js\?id=)(['"]\+i)/g, function(match, p1, p2) {
+      return p1 + p2 + "+'" + params + "'";
+    });
+  }
+
   function injectPastedGtmCode(gtmCode, settings) {
-    var code = gtmCode.replace("<script>", "").replace("</script>", "");
-    
-    // Advanced Parameters (gtm_auth, gtm_preview) integrieren, falls vorhanden
-    if (settings.igtmGtmAuth || settings.igtmGtmPreview) {
-      var authParam = settings.igtmGtmAuth ? "&gtm_auth=" + settings.igtmGtmAuth : "";
-      var previewParam = settings.igtmGtmPreview ? "&gtm_preview=" + settings.igtmGtmPreview : "";
-      var cookiesWinParam = (settings.igtmGtmAuth || settings.igtmGtmPreview) ? "&gtm_cookies_win=x" : "";
-      
-      // 1. Statische URL (z.B. id=GTM-XXXX)
-      var staticUrlRegex = /(googletagmanager\.com\/gtm\.js\?id=[A-Z0-9-]+)/g;
-      code = code.replace(staticUrlRegex, function(match) {
-        return match + authParam + previewParam + cookiesWinParam;
-      });
-
-      // 2. Dynamisches Snippet (z.B. id='+i oder id="+i)
-      var dynamicUrlRegex = /(googletagmanager\.com\/gtm\.js\?id=)(['"]\+i)/g;
-      code = code.replace(dynamicUrlRegex, function(match, p1, p2) {
-        return p1 + p2 + "+'" + authParam + previewParam + cookiesWinParam + "'";
-      });
-    }
-
-    var script = document.createElement("script");
-    script.type = "text/javascript";
-    script.textContent = code;
-    
-    // Injektions-Position (Head vs Body)
     var target = (settings.igtmPos === "body") ? document.body : document.head;
-    if (target) {
-      target.appendChild(script);
+    if (!target) return;
+
+    // Ohne Tags: reiner JS-Code (alte Snippets, gespeicherte Einstellungen).
+    if (!/<script/i.test(gtmCode)) {
+      var inline = document.createElement("script");
+      inline.textContent = withEnvParams(gtmCode, settings);
+      target.appendChild(inline);
+      return;
     }
+
+    // Mit Tags (u. a. Googles aktuelles Snippet: <script async src> + Inline-Teil) jedes Tag
+    // einzeln nachbauen. Parameter erst nach dem Parsen anhängen: "&gtm..." im Attribut-Text
+    // liefe sonst durch die HTML-Entity-Auflösung ("&gt").
+    var parsed = new DOMParser().parseFromString(gtmCode, "text/html");
+    parsed.querySelectorAll("script").forEach(function(orig) {
+      var script = document.createElement("script");
+      Array.prototype.forEach.call(orig.attributes, function(a) {
+        script.setAttribute(a.name, a.value);
+      });
+      if (orig.hasAttribute("src")) {
+        script.src = withEnvParams(orig.getAttribute("src"), settings);
+      } else {
+        script.textContent = withEnvParams(orig.textContent, settings);
+      }
+      target.appendChild(script);
+    });
   }
 
   function hideContainerQuality() {

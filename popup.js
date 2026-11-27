@@ -947,11 +947,12 @@ function deleteConsentSettings(cmpName) {
 
 // Eingabehilfe: aus einer reinen GTM-Container-ID den Standard-Loader-Snippet erzeugen.
 function gtmSnippetFromId(id) {
-  return "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\n"
-    + "new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\n"
-    + "j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=\n"
-    + "'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n"
-    + "})(window,document,'script','dataLayer','" + id + "');";
+  return '<script async src="https://www.googletagmanager.com/gtm.js?id=' + id + '"></script>\n'
+    + "<script>\n"
+    + "  window.dataLayer = window.dataLayer || [];\n"
+    + "  function gtag(){dataLayer.push(arguments);}\n"
+    + "  gtag('js', new Date());\n"
+    + "</script>";
 }
 
 window.onload = function() {
