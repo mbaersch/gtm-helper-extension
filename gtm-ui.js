@@ -655,6 +655,70 @@
     }));
   }
 
+  /* ------------------------------------------------- Container-ID kopieren */
+
+  var COPY_ID_CLASS = 'igtm-copy-id';
+  var ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
+  var ICON_DONE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+
+  function containerIdOf(host) {
+    var match = host.textContent.match(/GTM-[A-Z0-9]+/);
+    return match ? match[0] : host.textContent.trim();
+  }
+
+  // Die ID sitzt im Menue-Kopf zwischen fremden Handlern: Weder Klick noch
+  // Mausdruck duerfen dorthin durchreichen.
+  function copyIdHandler(host, btn) {
+    return function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      navigator.clipboard.writeText(containerIdOf(host)).then(function () {
+        btn.innerHTML = ICON_DONE;
+        setTimeout(function () { btn.innerHTML = ICON_COPY; }, 1200);
+      }, function () {});
+    };
+  }
+
+  function injectCopyId() {
+    [].forEach.call(document.querySelectorAll('gtm-container-public-id'), function (host) {
+      var next = host.nextElementSibling;
+      if (next && next.classList.contains(COPY_ID_CLASS)) return;
+      var label = t('gtm_ui_copy_id');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = COPY_ID_CLASS;
+      btn.title = withSource(label);
+      btn.setAttribute('aria-label', label);
+      btn.innerHTML = ICON_COPY;
+      ['mousedown', 'mouseup', 'pointerdown'].forEach(function (type) {
+        btn.addEventListener(type, function (event) { event.stopPropagation(); });
+      });
+      btn.addEventListener('click', copyIdHandler(host, btn));
+      host.after(btn);
+    });
+  }
+
+  function removeCopyId() {
+    [].forEach.call(document.querySelectorAll('.' + COPY_ID_CLASS), function (btn) {
+      btn.remove();
+    });
+  }
+
+  /* ------------------------------------- Einstellungsgruppen ausklappen */
+
+  // Gemerkt wird das Elternelement, nicht der Link: Angular tauscht beim
+  // Umschalten nur die ng-if-Spans aus. Wer selbst zuklappt, bleibt so dabei.
+  var expandedGroups = new WeakSet();
+
+  function expandSettingGroups() {
+    [].forEach.call(document.querySelectorAll('span[gil-id="home_showMore"]'), function (link) {
+      var group = link.parentElement;
+      if (!group || expandedGroups.has(group)) return;
+      expandedGroups.add(group);
+      link.click();
+    });
+  }
+
   /* ---------------------------------------------------------------- Anbindung */
 
   // Abgeschaltete Funktionen raeumen auch ab, was im DOM steht – sonst wirkt der
@@ -668,6 +732,12 @@
 
     if (isOn('sort')) findTables().forEach(addSortRow);
     else removeSortRows();
+
+    if (isOn('copyId')) injectCopyId();
+    else removeCopyId();
+
+    // Ohne eigenen Schalter an nav gekoppelt, siehe AGENTS.md.
+    if (isOn('nav')) expandSettingGroups();
 
     markWorkspaceHeaders(isOn('overviewHint'));
     markSearchField(isOn('searchHotkey'));
@@ -691,8 +761,8 @@
   var observing = false;
 
   function syncObserver() {
-    var needed = isOn('pin') || isOn('builtIn') || isOn('sort') || isOn('overviewHint') ||
-                 isOn('searchHotkey') || isOn('sectionHotkeys');
+    var needed = isOn('nav') || isOn('pin') || isOn('builtIn') || isOn('sort') || isOn('overviewHint') ||
+                 isOn('searchHotkey') || isOn('sectionHotkeys') || isOn('copyId');
     if (needed === observing) return;
     if (needed) observer.observe(document.body, { childList: true, subtree: true });
     else observer.disconnect();

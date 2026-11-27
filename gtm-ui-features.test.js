@@ -42,7 +42,7 @@ function makeSandbox(stored) {
   };
 }
 
-const NAMES = ['nav', 'pin', 'builtIn', 'submitHint', 'chips', 'sort', 'listSort', 'overviewHint', 'searchHotkey'];
+const NAMES = ['nav', 'pin', 'builtIn', 'submitHint', 'chips', 'sort', 'listSort', 'overviewHint', 'searchHotkey', 'copyId'];
 
 // Ohne gespeicherten Stand ist alles an.
 let s = makeSandbox(undefined);

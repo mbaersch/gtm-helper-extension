@@ -20,6 +20,23 @@ const PAGE_HTML = `<!DOCTYPE html><html><head><title>GTM</title></head><body>
     <input type="text" class="suite-assistant-search-input suite-input" placeholder="Suchen">
   </div>
 
+  <div class="gtm-container-info"><gtm-container-public-id>GTM-TEST1</gtm-container-public-id></div>
+
+  <div id="cfg-group"><span gil-id="home_showMore">Mehr anzeigen</span></div>
+  <script>
+    // Nachbau des ng-if-Wechsels: Angular tauscht nur die Spans, die Gruppe bleibt.
+    window.igtmTestToggle = function (group) {
+      var open = !!group.querySelector('.activity-card__zippy--open');
+      group.innerHTML = open
+        ? '<span gil-id="home_showMore">Mehr anzeigen</span>'
+        : '<span class="activity-card__zippy--open">Weniger anzeigen</span>';
+    };
+    document.addEventListener('click', function (e) {
+      var group = e.target.parentElement;
+      if (group && group.id && group.id.indexOf('cfg-') === 0) window.igtmTestToggle(group);
+    });
+  </script>
+
   <div class="gtm-container-page-navigation">
     <div class="blg-body-med gtm-container-menu-list">
       <a class="gtm-container-menu-list-item wd-open-overview-button" href="#/container/accounts/1/containers/1/workspaces/1">Übersicht</a>
@@ -105,7 +122,7 @@ async function setFeatures(page, enabled, features, combos) {
   await page.waitForTimeout(150);
 }
 
-const ALL_ON = { nav: true, pin: true, builtIn: true, submitHint: true, chips: true, sort: true, listSort: true, overviewHint: true, searchHotkey: true, sectionHotkeys: true };
+const ALL_ON = { nav: true, pin: true, builtIn: true, submitHint: true, chips: true, sort: true, listSort: true, overviewHint: true, searchHotkey: true, sectionHotkeys: true, copyId: true };
 
 test.describe('Schaltbare GTM-UI-Funktionen', () => {
   let context;
@@ -193,6 +210,7 @@ test.describe('Schaltbare GTM-UI-Funktionen', () => {
     await expect(page.locator('.igtm-pin-bar')).toHaveCount(0);
     await expect(page.locator('#igtm-builtin-switch')).toHaveCount(0);
     await expect(page.locator('.igtm-sort-row')).toHaveCount(0);
+    await expect(page.locator('.igtm-copy-id')).toHaveCount(0);
     await expect(page.locator('tfoot')).toHaveCount(0);
     await expect(page.locator('.igtm-ws-changed')).toHaveCount(0);
 
@@ -400,6 +418,73 @@ test.describe('Schaltbare GTM-UI-Funktionen', () => {
     await page.evaluate(() => document.activeElement.blur());
     await page.keyboard.press('Alt+1');
     expect(await page.evaluate(() => location.hash)).not.toContain('/tags');
+  });
+
+  test('Kopier-Symbol kopiert die Container-ID und ueberlebt den Neubau', async () => {
+    await setFeatures(page, true, ALL_ON);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://tagmanager.google.com' });
+
+    const btn = page.locator('gtm-container-public-id + button.igtm-copy-id');
+    await expect(btn).toHaveCount(1);
+    await expect(btn).toHaveAttribute('title', /Container-ID|container ID/);
+    await expect(btn).toHaveAttribute('title', /GTM & CMP Helper/);
+    await expect(btn).not.toHaveAttribute('aria-label', /GTM & CMP Helper/);
+
+    // Der Klick darf nicht zum umgebenden Element durchreichen.
+    await page.evaluate(() => {
+      window.__igtmOuterClicks = 0;
+      document.querySelector('.gtm-container-info')
+        .addEventListener('click', () => { window.__igtmOuterClicks++; });
+    });
+    await page.bringToFront();
+    await btn.click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('GTM-TEST1');
+    expect(await page.evaluate(() => window.__igtmOuterClicks)).toBe(0);
+
+    // Bereichswechsel: Angular baut den Kopf neu auf.
+    await page.evaluate(() => {
+      const info = document.querySelector('.gtm-container-info');
+      info.innerHTML = '<gtm-container-public-id>GTM-TEST2</gtm-container-public-id>';
+    });
+    await expect(btn).toHaveCount(1);
+    await btn.click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('GTM-TEST2');
+
+    await setFeatures(page, true, Object.assign({}, ALL_ON, { copyId: false }));
+    await expect(page.locator('.igtm-copy-id')).toHaveCount(0);
+    await setFeatures(page, true, ALL_ON);
+    await expect(page.locator('.igtm-copy-id')).toHaveCount(1);
+  });
+
+  test('Einstellungsgruppen klappen auf, selbst Zugeklapptes bleibt zu, an nav gekoppelt', async () => {
+    await setFeatures(page, true, ALL_ON);
+    const open = '#cfg-group .activity-card__zippy--open';
+    await expect(page.locator(open)).toHaveCount(1);
+
+    await page.locator(open).click();
+    await page.waitForTimeout(150);
+    await expect(page.locator('#cfg-group [gil-id="home_showMore"]')).toHaveCount(1);
+
+    // Nachgereichte Gruppe wird erfasst …
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML('beforeend',
+        '<div id="cfg-late"><span gil-id="home_showMore">Mehr anzeigen</span></div>');
+    });
+    await expect(page.locator('#cfg-late .activity-card__zippy--open')).toHaveCount(1);
+
+    // … aber nicht bei abgeschalteter Bereichsnavigation.
+    await setFeatures(page, true, Object.assign({}, ALL_ON, { nav: false }));
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML('beforeend',
+        '<div id="cfg-off"><span gil-id="home_showMore">Mehr anzeigen</span></div>');
+    });
+    await page.waitForTimeout(150);
+    await expect(page.locator('#cfg-off [gil-id="home_showMore"]')).toHaveCount(1);
+
+    await page.evaluate(() => {
+      ['cfg-late', 'cfg-off'].forEach((id) => document.getElementById(id).remove());
+    });
+    await setFeatures(page, true, ALL_ON);
   });
 
   test('der Pin behaelt seinen eigenen Zustand ueber das Abschalten hinweg', async () => {

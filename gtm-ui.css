@@ -100,6 +100,33 @@ html.igtm-sticky-bar button.igtm-pin-bar {
   opacity: 1;
 }
 
+/* Kopier-Symbol hinter der Container-ID im Menue-Kopf; Farbe von dort geerbt. */
+button.igtm-copy-id {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  border: 0;
+  padding: 2px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+button.igtm-copy-id svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+button.igtm-copy-id:hover {
+  opacity: 1;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 /*
  * Sortierschalter in Parametertabellen
  *

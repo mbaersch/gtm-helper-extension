@@ -270,6 +270,7 @@ function updateUI(lang) {
     { id: 'label_feat_listsearch', key: 'gtmui_feat_listsearch', type: 'innerText' },
     { id: 'label_feat_submit', key: 'gtmui_feat_submit', type: 'innerText' },
     { id: 'label_feat_overview', key: 'gtmui_feat_overview', type: 'innerText' },
+    { id: 'label_feat_copyid', key: 'gtmui_feat_copyid', type: 'innerText' },
     { id: 'label_feat_searchhotkey', key: 'gtmui_feat_searchhotkey', type: 'innerText' },
     { id: 'label_feat_sectionhotkeys', key: 'gtmui_feat_sectionhotkeys', type: 'innerText' },
     { id: 'label_hotkey', key: 'gtmui_hotkey_label', type: 'innerText' },
@@ -581,7 +582,7 @@ function saveSettingsToPage(settings, callback) {
 
 const GTM_UI_ORIGIN = 'https://tagmanager.google.com/';
 const GTM_UI_STORAGE_KEY = 'igtm_gtm_ui';
-const GTM_UI_FEATURES = ['nav', 'pin', 'builtIn', 'chips', 'sort', 'listSort', 'listSearch', 'submitHint', 'overviewHint', 'searchHotkey', 'sectionHotkeys'];
+const GTM_UI_FEATURES = ['nav', 'pin', 'builtIn', 'chips', 'sort', 'listSort', 'listSearch', 'submitHint', 'overviewHint', 'copyId', 'searchHotkey', 'sectionHotkeys'];
 
 function featureBoxes() {
   return GTM_UI_FEATURES.map(name => document.querySelector('[data-feature="' + name + '"]'));
